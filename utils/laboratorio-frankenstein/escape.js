@@ -33,11 +33,47 @@ AFRAME.registerComponent('escape-room', {
 
     this.onAction = () => this.inspect();
     this.onKey = (event) => { if (event.code === 'KeyE') this.inspect(); };
-    this.onClick = () => { if (!this.el.is('vr-mode')) this.inspect(); };
+    this.onClick = () => { if (!this.el.is('vr-mode') && !this.suppressClick) this.inspect(); this.suppressClick = false; };
     document.getElementById('rightHand').addEventListener('triggerdown', this.onAction);
     document.getElementById('leftHand').addEventListener('triggerdown', this.onAction);
     window.addEventListener('keydown', this.onKey);
     window.addEventListener('click', this.onClick);
+    this.raycaster = new THREE.Raycaster();
+    this.pointer = new THREE.Vector2();
+    this.onPointerDown = (event) => {
+      if (!this.lab || this.el.is('vr-mode') || event.button !== 0) return;
+      this.pointer.set(event.clientX / innerWidth * 2 - 1, 1 - event.clientY / innerHeight * 2);
+      this.raycaster.setFromCamera(this.pointer, document.getElementById('cam').getObject3D('camera'));
+      if (!this.raycaster.intersectObject(this.lab.leverHandle).length) return;
+      this.drag = { kind: 'mouse', start: event.clientY, angle: this.lab.lever.rotation.x };
+      this.suppressClick = true;
+      document.getElementById('cam').components['look-controls'].pause();
+    };
+    this.onPointerMove = (event) => {
+      if (this.drag?.kind === 'mouse') this.moveLever(this.drag.angle + (this.drag.start - event.clientY) * 0.012);
+    };
+    this.onPointerUp = () => { if (this.drag?.kind === 'mouse') this.releaseLever(); };
+    window.addEventListener('pointerdown', this.onPointerDown);
+    window.addEventListener('pointermove', this.onPointerMove);
+    window.addEventListener('pointerup', this.onPointerUp);
+    this.onGripDown = (event) => {
+      if (!this.lab) return;
+      const hand = event.currentTarget.object3D;
+      const handle = new THREE.Vector3();
+      const handPosition = new THREE.Vector3();
+      this.lab.leverHandle.getWorldPosition(handle);
+      hand.getWorldPosition(handPosition);
+      if (handPosition.distanceTo(handle) > 0.28) return;
+      this.drag = { kind: 'vr', hand, start: handPosition.y, angle: this.lab.lever.rotation.x };
+    };
+    this.onGripUp = (event) => {
+      if (this.drag?.kind === 'vr' && this.drag.hand === event.currentTarget.object3D) this.releaseLever();
+    };
+    for (const id of ['leftHand', 'rightHand']) {
+      const hand = document.getElementById(id);
+      hand.addEventListener('gripdown', this.onGripDown);
+      hand.addEventListener('gripup', this.onGripUp);
+    }
 
     const build = () => {
       const lab = this.el.components['frankenstein-lab'];
@@ -120,6 +156,20 @@ AFRAME.registerComponent('escape-room', {
     if (count === this.clues.length) this.renderPrompt('Ya conoces las cuatro pistas. Pulsa los colores en orden en la mesa izquierda.');
   },
 
+  moveLever(angle) {
+    this.lab.lever.rotation.x = THREE.MathUtils.clamp(angle, -0.9, 0.5);
+  },
+
+  releaseLever() {
+    if (this.drag?.kind === 'mouse') document.getElementById('cam').components['look-controls'].play();
+    this.lab.towersEnabled = this.lab.lever.rotation.x > -0.2;
+    this.lab.lever.rotation.x = this.lab.towersEnabled ? 0.5 : -0.9;
+    if (!this.lab.towersEnabled) this.lab.bolts.forEach((bolt) => { bolt.visible = false; });
+    this.drag = null;
+    this.messageUntil = performance.now() + 3000;
+    this.renderPrompt(`Torres eléctricas ${this.lab.towersEnabled ? 'activadas' : 'desactivadas'}.`);
+  },
+
   nearestButton() {
     const camera = document.getElementById('cam').object3D;
     camera.getWorldPosition(this.head);
@@ -162,6 +212,11 @@ AFRAME.registerComponent('escape-room', {
 
   tick(time, dt) {
     if (!this.lab) return;
+    if (this.drag?.kind === 'vr') {
+      const handPosition = new THREE.Vector3();
+      this.drag.hand.getWorldPosition(handPosition);
+      this.moveLever(this.drag.angle + (handPosition.y - this.drag.start) * 2.5);
+    }
     const clue = this.open ? null : this.nearestClue();
     if (this.open) {
       this.lab.door.position.x = Math.min(1.55, this.lab.door.position.x + Math.min(dt || 16, 100) * 0.0011);
@@ -187,6 +242,14 @@ AFRAME.registerComponent('escape-room', {
     document.getElementById('leftHand').removeEventListener('triggerdown', this.onAction);
     window.removeEventListener('keydown', this.onKey);
     window.removeEventListener('click', this.onClick);
+    window.removeEventListener('pointerdown', this.onPointerDown);
+    window.removeEventListener('pointermove', this.onPointerMove);
+    window.removeEventListener('pointerup', this.onPointerUp);
+    for (const id of ['leftHand', 'rightHand']) {
+      const hand = document.getElementById(id);
+      hand.removeEventListener('gripdown', this.onGripDown);
+      hand.removeEventListener('gripup', this.onGripUp);
+    }
     this.texture.dispose();
     this.hud.geometry.dispose();
     this.hud.material.dispose();

@@ -1025,11 +1025,13 @@ AFRAME.registerComponent('frankenstein-lab', {
     this.add(new THREE.BoxGeometry(0.3, 0.04, 0.22), new THREE.MeshStandardMaterial({ color: '#2a2622', roughness: 0.9 }), 0.55, 1.02, 0.05, 0, 0, 0, g);
     const lever = new THREE.Group();
     lever.position.set(0.55, 1.05, 0.1);
-    lever.rotation.x = -0.9;
+    lever.rotation.x = 0.5;
     g.add(lever);
     this.add(new THREE.BoxGeometry(0.16, 0.3, 0.015), m.copper, 0, 0.15, 0, 0, 0, 0, lever);
     this.add(new THREE.CylinderGeometry(0.02, 0.02, 0.2, 10), new THREE.MeshStandardMaterial({ color: '#1a0f08', roughness: 0.4 }), 0, 0.31, 0, 0, 0, Math.PI / 2, lever);
     this.lever = lever;
+    this.towersEnabled = true;
+    this.leverHandle = this.add(new THREE.SphereGeometry(0.085, 16, 12), m.brass, 0, 0.4, 0, 0, 0, 0, lever);
 
     // Bombillas/válvulas brillantes
     this.tubesMat = new THREE.MeshBasicMaterial({ color: '#ff9a3c', toneMapped: false });
@@ -1197,7 +1199,7 @@ AFRAME.registerComponent('frankenstein-lab', {
       bolt.timer -= dt;
       if (bolt.timer <= 0) {
         bolt.timer = rand(0.04, 0.11);
-        const active = i < 2 ? Math.random() < activity : Math.random() < charge * 0.9;
+        const active = this.towersEnabled && (i < 2 ? Math.random() < activity : Math.random() < charge * 0.9);
         if (active) {
           const from = this.coilTops[i % 2];
           let to;
@@ -1219,7 +1221,6 @@ AFRAME.registerComponent('frankenstein-lab', {
     this.coreMat.emissiveIntensity = 0.6 + charge * 3 + pulse * 0.4;
     this.coreLight.intensity = 2 + charge * 8 + pulse * 1.5;
     this.apparatus.rotation.y += dt * (0.05 + charge * 1.5);
-    this.lever.rotation.x = THREE.MathUtils.lerp(this.lever.rotation.x, charge > 0.9 ? 0.5 : -0.9, 1 - Math.exp(-6 * dt));
     this.tubesMat.color.setHSL(0.07, 1, 0.35 + charge * 0.3 + Math.random() * 0.05);
     this.needles.forEach((n) => {
       n.pivot.rotation.z = -2.2 + charge * 3.6 + Math.sin(t * 7 + n.phase) * 0.06 + Math.random() * charge * 0.15;

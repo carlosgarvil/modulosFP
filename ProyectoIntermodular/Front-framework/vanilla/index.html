@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gestor de tareas · JavaScript puro</title>
+  <link rel="stylesheet" href="../styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main class="app">
+    <a class="back" href="../index.html">← Volver a la comparación</a>
+    <p class="eyebrow">Versión 01 · JavaScript puro</p>
+    <h1>Mis tareas</h1>
+    <p class="intro">Añade, completa, filtra y borra tareas. Fíjate en cuándo llamamos a <code>render()</code>.</p>
+    <section class="panel" aria-label="Gestor de tareas">
+      <form id="add-form" class="add-form">
+        <input id="new-task" type="text" placeholder="Escribe una tarea" aria-label="Nueva tarea" maxlength="100" required>
+        <button class="primary" type="submit">Añadir tarea</button>
+      </form>
+      <div class="toolbar">
+        <p id="counter" aria-live="polite"></p>
+        <div class="filters" role="group" aria-label="Filtrar tareas">
+          <button class="filter active" type="button" data-filter="all" aria-pressed="true">Todas</button>
+          <button class="filter" type="button" data-filter="pending" aria-pressed="false">Pendientes</button>
+          <button class="filter" type="button" data-filter="done" aria-pressed="false">Hechas</button>
+        </div>
+      </div>
+      <ul id="tasks" class="tasks"></ul>
+      <p id="empty" class="empty" hidden>No hay tareas en este filtro.</p>
+    </section>
+  </main>
+</body>
+</html>

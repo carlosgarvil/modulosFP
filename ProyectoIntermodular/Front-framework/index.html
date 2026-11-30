@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Del DOM a una API · recorrido paso a paso</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="home">
+    <p class="eyebrow">Recorrido para clase</p>
+    <h1>Del DOM a una API</h1>
+    <p>Sigue los tres tutoriales en orden. En cada uno puedes probar un ejemplo y comparar el código con la explicación.</p>
+    <section aria-labelledby="tutorials-title">
+      <h2 id="tutorials-title">Tres pasos para entender el recorrido</h2>
+      <ol class="path">
+        <li><a class="path-card" href="tutorial/index.html"><span class="path-number">01</span><span><strong>De JS puro a Vue</strong><small>Estado, eventos y reactividad: ¿quién actualiza la pantalla?</small></span><span aria-hidden="true">→</span></a></li>
+        <li><a class="path-card" href="rutas/index.html"><span class="path-number">02</span><span><strong>Rutas y SPA</strong><small>Una URL, varias vistas y navegación sin recargar el HTML.</small></span><span aria-hidden="true">→</span></a></li>
+        <li><a class="path-card" href="api/index.html"><span class="path-number">03</span><span><strong>Backend, API y cliente</strong><small>Peticiones, respuestas JSON y una API real de productos.</small></span><span aria-hidden="true">→</span></a></li>
+      </ol>
+    </section>
+    <section class="practice" aria-labelledby="practice-title">
+      <h2 id="practice-title">Después, explora las aplicaciones completas</h2>
+      <p>El mismo gestor de tareas está hecho en JavaScript puro y en Vue. Prueba ambas versiones y abre sus archivos para comparar cómo están programadas. El código tiene comentarios para revisarlo con calma.</p>
+      <div class="choices">
+        <a class="choice" href="vanilla/index.html"><span>Aplicación completa</span><strong>JavaScript puro</strong><small>Eventos y cambios explícitos en el DOM →</small></a>
+        <a class="choice" href="vue/index.html"><span>Aplicación completa</span><strong>Vue</strong><small>Estado, plantilla y actualización reactiva →</small></a>
+      </div>
+    </section>
+    <p class="note">El guion de clase y las correspondencias entre ambas versiones están en README.md.</p>
+  </main>
+</body>
+</html>

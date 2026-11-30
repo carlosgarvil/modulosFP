@@ -1,0 +1,37 @@
+.lesson { width: min(100% - 2rem, 1250px); margin: 1.5rem auto 3rem; }
+.lesson-header { display: flex; justify-content: space-between; gap: 1rem; color: #53636d; font-size: .9rem; }
+.lesson-heading { max-width: 760px; margin: 2rem 0; }
+.lesson-heading h1 { margin-bottom: .5rem; }
+.lesson-heading > p:last-child { color: #53636d; line-height: 1.6; }
+.step-nav { display: flex; gap: .5rem; margin-bottom: 1rem; flex-wrap: wrap; }
+.step-tab { border-radius: 999px; }
+.step-tab.active { background: #176a5a; color: white; border-color: #176a5a; }
+.lesson-grid { display: grid; grid-template-columns: minmax(300px, .85fr) minmax(0, 1.15fr); gap: 1.2rem; align-items: start; }
+.explanation, .code-card { background: white; border: 1px solid #dbe3df; border-radius: 16px; box-shadow: 0 8px 25px #1b33210b; }
+.explanation { padding: clamp(1.2rem, 3vw, 2rem); }
+.explanation h2 { font-size: 1.8rem; margin: .3rem 0 1rem; }
+#step-description { color: #53636d; line-height: 1.65; }
+.demo { background: #f5f7f5; border: 1px solid #dbe3df; border-radius: 12px; padding: 1.2rem; margin: 1.5rem 0; }
+.demo label { display: block; font-weight: 650; margin-bottom: .6rem; }
+.demo input { width: 100%; padding: .7rem; border: 1px solid #b9c9c2; border-radius: 8px; }
+.demo output { display: block; min-height: 2rem; margin-top: 1rem; overflow-wrap: anywhere; }
+.demo strong { color: #176a5a; }
+.demo .hint { color: #53636d; font-size: .85rem; margin-bottom: 0; }
+.flow { display: flex; align-items: center; flex-wrap: wrap; gap: .4rem; font-size: .85rem; }
+.flow span { background: #e7f2ed; color: #176a5a; border-radius: 6px; padding: .4rem .55rem; }
+.flow b { color: #86958d; }
+.key-point { border-left: 3px solid #176a5a; padding-left: .9rem; line-height: 1.6; }
+.step-actions { display: flex; justify-content: space-between; margin-top: 2rem; }
+.step-actions button:disabled { opacity: .4; cursor: default; }
+.code-stack { display: grid; gap: 1rem; min-width: 0; }
+.code-card { overflow: hidden; }
+.code-card header { display: flex; justify-content: space-between; gap: 1rem; padding: .8rem 1rem; font-weight: 750; border-bottom: 1px solid #dbe3df; }
+.code-card small { font-weight: 400; color: #53636d; }
+.code-card pre { margin: 0; padding: 1rem; overflow-x: auto; color: #e4efe9; background: #192c38; font-size: .84rem; line-height: 1.5; tab-size: 2; }
+.syntax-comment { color: #8aa19a; font-style: italic; }
+.syntax-tag { color: #80d7c1; }
+.syntax-string { color: #f5c98c; }
+.syntax-keyword { color: #b7a4f5; font-weight: 650; }
+.syntax-number { color: #f29da4; }
+.lesson-footer { margin: 2rem 0; color: #53636d; line-height: 1.6; }
+@media (max-width: 850px) { .lesson-grid { grid-template-columns: 1fr; } }

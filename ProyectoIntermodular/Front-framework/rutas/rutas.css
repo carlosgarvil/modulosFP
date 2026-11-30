@@ -1,0 +1,5 @@
+.route-demo .browser-bar { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .5rem; background: #192c38; color: #e4efe9; padding: .65rem; border-radius: 7px; font-family: ui-monospace, monospace; font-size: .77rem; }
+.route-demo nav { display: flex; gap: .5rem; margin: 1rem 0; }
+.route-demo nav .active { background: #176a5a; color: white; }
+.demo-view { min-height: 100px; background: white; border: 1px solid #dbe3df; border-radius: 8px; padding: 1rem; }
+.demo-view p { margin-bottom: 0; }

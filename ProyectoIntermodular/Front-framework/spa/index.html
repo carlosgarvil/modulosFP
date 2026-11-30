@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SPA de ejemplo · Vue Router</title>
+  <link rel="stylesheet" href="../styles.css"><link rel="stylesheet" href="spa.css">
+  <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+  <script src="https://unpkg.com/vue-router@4/dist/vue-router.global.prod.js"></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main id="app" class="app">
+    <a class="back" href="../rutas/index.html">← Volver al tutorial de rutas</a>
+    <p class="eyebrow">Ejemplo funcional · Vue Router</p><h1>Una SPA pequeña</h1>
+    <p class="intro">Navega, escribe algo, vuelve atrás y recarga la ruta Tareas.</p>
+    <div class="panel">
+      <nav class="spa-nav" aria-label="Vistas de la aplicación"><router-link to="/">Inicio</router-link><router-link to="/tareas">Tareas</router-link></nav>
+      <label class="state-label" for="shared-note">Dato compartido entre vistas</label>
+      <input id="shared-note" v-model="note" placeholder="Escribe algo y cambia de vista">
+      <p class="route-line">Ruta actual: <code>{{ $route.path }}</code></p>
+      <router-view></router-view>
+    </div>
+  </main>
+</body>
+</html>

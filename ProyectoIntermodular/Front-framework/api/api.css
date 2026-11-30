@@ -1,0 +1,42 @@
+.api-flow { display: flex; align-items: center; justify-content: center; gap: 1rem; margin-bottom: 1rem; text-align: center; }
+.api-flow span { min-width: 105px; padding: .7rem; border-radius: 9px; background: #e7f2ed; color: #176a5a; font-weight: 750; }
+.api-flow small { font-weight: 400; }
+.api-flow b { font-size: 1.5rem; color: #176a5a; }
+.request-line { font-family: ui-monospace, monospace; font-size: .8rem; overflow-wrap: anywhere; margin-bottom: .8rem; }
+.demo-controls { display: flex; gap: .5rem; flex-wrap: wrap; }
+.demo-controls input { flex: 1; min-width: 150px; padding: .7rem; border: 1px solid #b9c9c2; border-radius: 8px; }
+#response { min-height: 5.2rem; background: #192c38; color: #e4efe9; border-radius: 8px; padding: .8rem; overflow-x: auto; white-space: pre-wrap; font-size: .8rem; }
+.demo-screen { min-height: 2rem; color: #176a5a; font-weight: 700; }
+.products-panel { background: white; border: 1px solid #dbe3df; border-radius: 16px; padding: 1.2rem; }
+.products-panel h3 { margin: 0 0 .4rem; }
+.products-panel > p { color: #53636d; line-height: 1.5; margin-top: 0; }
+.products-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: .8rem; }
+.product-card { border: 1px solid #dbe3df; border-radius: 10px; padding: .8rem; min-width: 0; }
+.product-card img { display: block; width: 100%; height: 130px; object-fit: contain; margin-bottom: .7rem; }
+.product-card h4 { margin: .35rem 0; font-size: .95rem; line-height: 1.3; }
+.product-card .category { color: #53636d; font-size: .78rem; margin: 0; }
+.product-card .price { color: #176a5a; font-weight: 800; margin: .4rem 0; }
+.product-card .description { color: #53636d; font-size: .78rem; line-height: 1.45; margin-bottom: 0; }
+.django-preview { margin: 2rem 0; padding: 1.5rem; background: #f0f7f4; border: 1px solid #cfe4da; border-radius: 16px; }
+.django-preview h2 { margin: .2rem 0 .6rem; }
+.django-preview > p { max-width: 75ch; line-height: 1.6; }
+.django-flow { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; margin: 1.2rem 0; }
+.django-flow span { flex: 1; min-width: 120px; padding: .7rem; background: white; border: 1px solid #cfe4da; border-radius: 9px; text-align: center; font-weight: 700; }
+.django-flow small { font-weight: 400; }
+.django-flow b { color: #176a5a; }
+.django-code-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; }
+.django-code-grid .code-card { min-width: 0; }
+.django-code-grid pre { overflow-x: auto; }
+.django-note { margin-bottom: 0; }
+.django-simulator { margin-top: 1.2rem; padding: 1rem; background: white; border: 1px solid #cfe4da; border-radius: 12px; }
+.django-simulator h3 { margin: 0 0 .3rem; }
+.django-simulator > p { margin: 0 0 1rem; color: #53636d; }
+.django-controls { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem; }
+.django-controls label { font-weight: 700; }
+.django-controls input { flex: 1; min-width: 160px; padding: .7rem; border: 1px solid #b9c9c2; border-radius: 8px; }
+.django-result-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin-top: 1rem; }
+.django-result-grid h4 { margin: 0 0 .4rem; }
+.django-result-grid table { width: 100%; border-collapse: collapse; }
+.django-result-grid th, .django-result-grid td { padding: .55rem; border: 1px solid #dbe3df; text-align: left; overflow-wrap: anywhere; }
+.django-result-grid th { background: #f0f7f4; }
+#django-response { min-height: 6rem; margin: 0; padding: .8rem; background: #192c38; color: #e4efe9; border-radius: 8px; white-space: pre-wrap; overflow-wrap: anywhere; }

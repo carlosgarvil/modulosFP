@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>API y cliente · paso a paso</title>
+  <link rel="stylesheet" href="../styles.css"><link rel="stylesheet" href="../tutorial/tutorial.css"><link rel="stylesheet" href="api.css">
+  <script src="api.js" defer></script>
+</head>
+<body>
+  <main class="lesson">
+    <header class="lesson-header"><a href="../index.html">← Volver al inicio</a><span>Tutorial 3 · API y cliente</span></header>
+    <div class="lesson-heading"><p class="eyebrow">Tutorial interactivo</p><h1>Del servidor a la pantalla</h1><p>Una API ofrece direcciones y reglas para intercambiar datos. Sigue una petición de principio a fin y prueba una respuesta simulada.</p></div>
+    <nav class="step-nav" aria-label="Pasos del tutorial"><button class="step-tab active" type="button" data-step="0">1 · Publicar</button><button class="step-tab" type="button" data-step="1">2 · Pedir</button><button class="step-tab" type="button" data-step="2">3 · Mostrar</button><button class="step-tab" type="button" data-step="3">4 · Enviar</button><button class="step-tab" type="button" data-step="4">5 · API real</button></nav>
+    <div class="lesson-grid">
+      <section class="explanation" aria-labelledby="step-title"><p id="step-number" class="eyebrow"></p><h2 id="step-title"></h2><p id="step-description"></p>
+        <div class="demo api-demo"><div class="api-flow"><span>Cliente<br><small>navegador</small></span><b>⇄</b><span>API<br><small>servidor</small></span></div><div class="request-line" id="request-line"></div><div class="demo-controls"><button id="run-demo" class="primary" type="button">Enviar petición simulada</button><input id="task-input" type="text" value="Preparar la clase" aria-label="Nueva tarea de ejemplo" maxlength="60" hidden></div><pre id="response" aria-live="polite"></pre><div id="screen" class="demo-screen"></div></div>
+        <p id="step-key" class="key-point"></p><div class="step-actions"><button id="previous" type="button">← Anterior</button><button id="next" class="primary" type="button">Siguiente →</button></div>
+      </section>
+      <section class="code-stack" aria-label="Código del backend y del cliente"><article class="code-card"><header><span>Backend · API</span><small>publica una ruta</small></header><pre><code id="backend-code"></code></pre></article><article class="code-card"><header><span>Cliente · navegador</span><small>consume la API</small></header><pre><code id="client-code"></code></pre></article><article id="products-panel" class="products-panel" hidden><h3>Productos recibidos de la API</h3><p>Estas fichas se crean con los campos <code>image</code>, <code>title</code>, <code>category</code>, <code>price</code> y <code>description</code> de la respuesta JSON.</p><div id="products" class="products-grid" aria-live="polite"></div></article></section>
+    </div>
+
+    <section class="django-preview" aria-labelledby="django-title">
+      <p class="eyebrow">Lo que veréis en enero</p>
+      <h2 id="django-title">La misma API con Django</h2>
+      <p>El navegador seguiría haciendo <code>fetch('/api/tareas/')</code>. Django recibe la petición, busca la ruta en <code>urls.py</code> y ejecuta una función de <code>views.py</code>. Esa función lee el método y devuelve JSON con un estado HTTP.</p>
+      <div class="django-flow" aria-label="Recorrido de la petición"><span>Navegador<br><small>GET o POST</small></span><b>→</b><span>urls.py<br><small>elige la vista</small></span><b>→</b><span>views.py<br><small>consulta la BD</small></span><b>→</b><span>Respuesta<br><small>JSON + estado</small></span></div>
+      <div class="django-code-grid">
+        <div class="code-card"><header><span>urls.py</span><small>asocia URL y vista</small></header><pre><code class="django-code">from django.urls import path
+from . import views
+
+urlpatterns = [
+    path('api/tareas/', views.tareas),
+]</code></pre></div>
+        <div class="code-card"><header><span>views.py</span><small>esquema de lectura y escritura</small></header><pre><code class="django-code">from django.http import JsonResponse
+
+def tareas(request):
+    if request.method == 'GET':
+        # Leer las filas de la tabla Tarea.
+        datos = list(Tarea.objects.values('id', 'texto'))
+        return JsonResponse(datos, safe=False)
+
+    if request.method == 'POST':
+        # Leer y validar el JSON recibido.
+        texto = datos_recibidos['texto']
+        nueva = Tarea.objects.create(texto=texto)
+        return JsonResponse({'id': nueva.id,
+                             'texto': nueva.texto}, status=201)</code></pre></div>
+      </div>
+      <div class="django-simulator" aria-labelledby="django-simulator-title">
+        <h3 id="django-simulator-title">Prueba una base de datos simulada</h3>
+        <p>La tabla vive solo en esta página. Pulsa GET para leer sus filas; escribe una tarea y pulsa POST para añadir otra. Observa cómo cambian la tabla y el JSON.</p>
+        <form id="django-form" class="django-controls">
+          <button id="django-get" type="button">GET /api/tareas/</button>
+          <label for="django-task">Nueva tarea</label>
+          <input id="django-task" type="text" maxlength="60" value="Preparar la clase" required>
+          <button type="submit" class="primary">POST /api/tareas/</button>
+        </form>
+        <div class="django-result-grid">
+          <div><h4>Tabla Tarea (simulada)</h4><table><thead><tr><th scope="col">id</th><th scope="col">texto</th></tr></thead><tbody id="django-rows"></tbody></table></div>
+          <div><h4>Respuesta de la API</h4><pre id="django-response" aria-live="polite">Pulsa GET o POST para ver la respuesta.</pre></div>
+        </div>
+      </div>
+      <p class="django-note"><strong>Esquema didáctico:</strong> el código Python resume la idea; faltan el modelo, la lectura y validación del cuerpo JSON y la configuración del servidor. La tabla de arriba se simula con JavaScript y se reinicia al recargar la página. En enero veréis cómo Django guarda datos de verdad.</p>
+    </section>
+    <footer class="lesson-footer">Los pasos 1–4 simulan la red. El paso 5 consulta <a href="https://fakestoreapi.com/">Fake Store API</a> y necesita conexión. <a href="../rutas/index.html">Volver a rutas y SPA</a>.</footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,6 @@
+.spa-nav { display: flex; gap: .7rem; margin-bottom: 1.5rem; }
+.spa-nav a { padding: .55rem .85rem; border: 1px solid #b9c9c2; border-radius: 8px; text-decoration: none; }
+.spa-nav a.router-link-active { background: #176a5a; color: white; border-color: #176a5a; }
+.state-label { display: block; font-weight: 700; margin-bottom: .5rem; }
+#shared-note { width: 100%; max-width: 420px; padding: .7rem; border: 1px solid #b9c9c2; border-radius: 8px; }
+.route-line { color: #53636d; }

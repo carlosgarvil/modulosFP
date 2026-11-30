@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gestor de tareas · Vue</title>
+  <link rel="stylesheet" href="../styles.css">
+  <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main id="app" class="app">
+    <a class="back" href="../index.html">← Volver a la comparación</a>
+    <p class="eyebrow">Versión 02 · Vue</p>
+    <h1>Mis tareas</h1>
+    <p class="intro">Cambia una tarea: el contador y la lista se actualizan a partir del mismo estado, sin llamar a <code>render()</code>.</p>
+    <section class="panel" aria-label="Gestor de tareas">
+      <form class="add-form" @submit.prevent="addTask">
+        <!-- v-model conecta el valor del campo con newTask, declarado en data(). -->
+        <input ref="taskInput" v-model="newTask" type="text" placeholder="Escribe una tarea" aria-label="Nueva tarea" maxlength="100" required>
+        <button class="primary" type="submit">Añadir tarea</button>
+      </form>
+      <div class="toolbar">
+        <!-- pendingCount se vuelve a calcular cuando cambia tasks o task.done. -->
+        <p aria-live="polite">{{ pendingCount }} pendiente{{ pendingCount === 1 ? '' : 's' }} de {{ tasks.length }}</p>
+        <div class="filters" role="group" aria-label="Filtrar tareas">
+          <button v-for="option in filters" :key="option.value" class="filter" :class="{ active: filter === option.value }" type="button" :aria-pressed="filter === option.value" @click="filter = option.value">{{ option.label }}</button>
+        </div>
+      </div>
+      <!-- Vue repite esta plantilla; no creamos ni insertamos elementos a mano. -->
+      <ul class="tasks">
+        <li v-for="task in visibleTasks" :key="task.id" class="task" :class="{ done: task.done }">
+          <!-- Al marcar la casilla cambia task.done; Vue actualiza el contador, la clase y el filtro. -->
+          <label><input v-model="task.done" type="checkbox"><span>{{ task.text }}</span></label>
+          <button class="delete" type="button" :aria-label="`Borrar ${task.text}`" @click="deleteTask(task.id)">Borrar</button>
+        </li>
+      </ul>
+      <p v-if="visibleTasks.length === 0" class="empty">No hay tareas en este filtro.</p>
+    </section>
+  </main>
+</body>
+</html>

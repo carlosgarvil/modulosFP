@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rutas y SPA · paso a paso</title>
+  <link rel="stylesheet" href="../styles.css"><link rel="stylesheet" href="../tutorial/tutorial.css"><link rel="stylesheet" href="rutas.css">
+  <script src="rutas.js" defer></script>
+</head>
+<body>
+  <main class="lesson">
+    <header class="lesson-header"><a href="../index.html">← Volver al inicio</a><span>Tutorial 2 · Rutas y SPA</span></header>
+    <div class="lesson-heading"><p class="eyebrow">Tutorial interactivo</p><h1>Una URL, distintas vistas</h1><p>Compara una web con varias páginas y una SPA. El código de la derecha es didáctico; al final puedes probar una SPA funcional con Vue Router.</p></div>
+    <nav class="step-nav" aria-label="Pasos del tutorial"><button class="step-tab active" type="button" data-step="0">1 · Páginas</button><button class="step-tab" type="button" data-step="1">2 · SPA</button><button class="step-tab" type="button" data-step="2">3 · URL</button><button class="step-tab" type="button" data-step="3">4 · Recarga</button></nav>
+    <div class="lesson-grid">
+      <section class="explanation" aria-labelledby="step-title"><p id="step-number" class="eyebrow"></p><h2 id="step-title"></h2><p id="step-description"></p>
+        <div class="demo route-demo"><div class="browser-bar"><span id="demo-url"></span><span id="load-count"></span></div><nav aria-label="Navegación de ejemplo"><button type="button" data-page="inicio">Inicio</button><button type="button" data-page="tareas">Tareas</button></nav><div id="demo-view" class="demo-view"></div><p id="demo-note" class="hint"></p></div>
+        <p id="step-key" class="key-point"></p><div class="step-actions"><button id="previous" type="button">← Anterior</button><button id="next" class="primary" type="button">Siguiente →</button></div>
+      </section>
+      <section class="code-stack" aria-label="Comparación de código"><article class="code-card"><header><span>Navegación tradicional / JS</span><small>arriba</small></header><pre><code id="js-code"></code></pre></article><article class="code-card"><header><span>Vue Router</span><small>abajo</small></header><pre><code id="vue-code"></code></pre></article></section>
+    </div>
+    <footer class="lesson-footer"><a href="../spa/index.html">Abrir la SPA funcional →</a> · <a href="../tutorial/index.html">Volver al tutorial de reactividad</a></footer>
+  </main>
+</body>
+</html>

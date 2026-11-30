@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reactividad paso a paso · JS y Vue</title>
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="tutorial.css">
+  <script src="tutorial.js" defer></script>
+</head>
+<body>
+  <main class="lesson">
+    <header class="lesson-header">
+      <a href="../index.html">← Volver al inicio</a>
+      <span>JS puro → Vue · 30 minutos</span>
+    </header>
+    <div class="lesson-heading">
+      <p class="eyebrow">Tutorial interactivo</p>
+      <h1>La reactividad, paso a paso</h1>
+      <p>Prueba cada ejemplo. El código de la derecha es una versión didáctica y abreviada; las aplicaciones completas están al final.</p>
+    </div>
+    <nav class="step-nav" aria-label="Pasos del tutorial">
+      <button type="button" class="step-tab active" data-step="0" aria-current="step">1 · Mostrar</button>
+      <button type="button" class="step-tab" data-step="1">2 · Escribir</button>
+      <button type="button" class="step-tab" data-step="2">3 · Derivar</button>
+    </nav>
+    <div class="lesson-grid">
+      <section class="explanation" aria-labelledby="step-title">
+        <p id="step-number" class="eyebrow"></p>
+        <h2 id="step-title"></h2>
+        <p id="step-description"></p>
+        <div id="demo" class="demo"></div>
+        <div class="flow" aria-label="Flujo de actualización"><span>Interacción</span><b>→</b><span>Dato</span><b>→</b><span>Pantalla</span></div>
+        <p id="step-key" class="key-point"></p>
+        <div class="step-actions"><button id="previous" type="button">← Anterior</button><button id="next" class="primary" type="button">Siguiente →</button></div>
+      </section>
+      <section class="code-stack" aria-label="Comparación de código">
+        <article class="code-card"><header><span>JavaScript puro</span><small>actualización explícita</small></header><pre><code id="js-code"></code></pre></article>
+        <article class="code-card"><header><span>Vue</span><small>estado reactivo</small></header><pre><code id="vue-code"></code></pre></article>
+      </section>
+    </div>
+    <footer class="lesson-footer">¿Quieres ver todos los detalles? <a href="../vanilla/index.html">Abre la aplicación en JS puro</a> o <a href="../vue/index.html">la de Vue</a>. El guion está en README.md.</footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Generador de mandalas</title>
+<meta name="claude:search" content="Generador de mandalas en tiempo real: cada cambio en pétalos, capas o grosor redibuja el mandala al instante a partir de una semilla reproducible. Siempre en blanco y negro para que los niños lo impriman y lo coloreen, con dibujo a mano con simetría radial y descarga en PNG o PDF A4. Página clara con el mandala grande a la izquierda y los controles a la derecha.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1413);--ink:light-dark(#14201f,#e8eeed);--soft:light-dark(#5b6b69,#9fb0ad);--panel:light-dark(#eef3f2,#18201f);--line:light-dark(#d5dfdd,#2a3634);--teal:light-dark(#0f5257,#7cc6c0);--sun:#f2a541}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--teal);color:light-dark(#fff,#0f1413);padding:18px 20px}
+header div{max-width:1240px;margin:auto;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px}
+h1{margin:0;font-size:clamp(26px,5vw,40px);line-height:1.05;font-weight:700}
+header p{margin:0;opacity:.85}
+header a{color:inherit;font-weight:600;margin-left:auto}
+main{max-width:1240px;margin:auto;padding:20px 16px 40px;display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:880px){main{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}}
+figure{margin:0;position:relative}
+#cv{width:100%;aspect-ratio:1;display:block;border-radius:50%;box-shadow:0 0 0 1px var(--line)}
+#cv.draw{touch-action:none;cursor:crosshair;border-radius:12px}
+figcaption{color:var(--soft);font-size:14px;margin-top:8px;text-align:center}
+aside{display:grid;gap:16px}
+fieldset{border:0;margin:0;padding:16px;background:var(--panel);border-radius:14px;display:grid;gap:12px}
+legend{float:left;width:100%;font-weight:700;font-size:17px;padding:0}
+label.r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center}
+label.r input{grid-column:1/-1;width:100%;accent-color:var(--teal);height:28px}
+output{font-weight:600;color:var(--teal)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600}
+.btn.main{background:var(--sun);border-color:var(--sun);color:#1b1408}
+.btn:disabled{opacity:.45;cursor:default}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg label{flex:1 1 auto}
+.seg input{position:absolute;opacity:0}
+.seg span{display:block;text-align:center;min-height:44px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer}
+.seg input:checked+span{background:var(--teal);color:light-dark(#fff,#0f1413);border-color:var(--teal);font-weight:600}
+.seg input:focus-visible+span{outline:3px solid var(--sun);outline-offset:2px}
+.sw span{display:flex;height:44px;padding:4px;gap:3px}
+.sw i{flex:1;border-radius:4px}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px}
+.chk input{width:22px;height:22px;accent-color:var(--teal)}
+#seed{width:9em;min-height:44px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:16px}
+#msg{min-height:1.5em;margin:0;color:var(--soft);font-size:14px}
+</style>
+<header><div><h1>Generador de mandalas</h1><p>En blanco y negro, listo para imprimir y colorear.</p><a href="../index.html#tools">← Recursos de FP</a></div></header>
+<main>
+<figure>
+<canvas id="cv" width="1400" height="1400" aria-label="Mandala generado"></canvas>
+<figcaption id="cap">Semilla —</figcaption>
+</figure>
+<aside>
+<fieldset>
+<legend>Forma</legend>
+<div class="row">
+<button class="btn main" id="nuevo" type="button">Nuevo mandala</button>
+<button class="btn" id="atras" type="button" disabled>Anterior</button>
+</div>
+<label class="row">Semilla <input id="seed" type="number" inputmode="numeric" min="0" max="999999"></label>
+<label class="r">Pétalos (simetría) <output id="o-sym"></output><input id="sym" type="range" min="4" max="24" step="1"></label>
+<label class="r">Capas <output id="o-layers"></output><input id="layers" type="range" min="3" max="12" step="1"></label>
+<label class="r">Grosor de línea <output id="o-lw"></output><input id="lw" type="range" min="1" max="6" step="0.5"></label>
+</fieldset>
+<fieldset>
+<legend>Dibujar a mano</legend>
+<label class="chk"><input id="draw" type="checkbox"> Dibujar sobre el mandala (se repite en cada pétalo)</label>
+<label class="chk"><input id="mirror" type="checkbox"> Espejo</label>
+<div class="row">
+<button class="btn" id="undo" type="button" disabled>Deshacer trazo</button>
+<button class="btn" id="clear" type="button" disabled>Borrar trazos</button>
+</div>
+</fieldset>
+<fieldset>
+<legend>Descargar</legend>
+<div class="row">
+<button class="btn main" id="png" type="button">Imagen PNG</button>
+<button class="btn main" id="pdf" type="button">PDF (A4)</button>
+</div>
+<label class="chk"><input id="nameline" type="checkbox" checked> Línea de nombre y fecha en el PDF</label>
+<p id="msg" aria-live="polite"></p>
+</fieldset>
+</aside>
+</main>
+<script>
+{
+const TAU=Math.PI*2;
+const PALS={
+ Azulejo:['#0e4d64','#137177','#f2c14e','#f78154','#9ad1d4'],
+ Selva:['#1b4332','#2d6a4f','#52b788','#b7e4c7','#ffb703'],
+ Atardecer:['#7a1e2e','#c8553d','#f28f3b','#ffd5a3','#2d3047'],
+ 'Océano':['#03256c','#2541b2','#1768ac','#06bee1','#cdeffb'],
+ Pastel:['#f6bd60','#f5cac3','#84a59d','#f28482','#f7ede2'],
+ 'Arcoíris':['#e63946','#f4a261','#e9c46a','#2a9d8f','#457b9d']
+};
+const STYLES={color:'Color',colorear:'Para colorear',neon:'Neón'};
+const DEF={seed:2026,sym:12,layers:7,lw:3.5,style:'colorear',pal:'Azulejo',mirror:true};
+let st={...DEF};
+try{Object.assign(st,JSON.parse(localStorage.getItem('mandala.bn')||'{}'))}catch(e){}
+let strokes=[],hist=[];
+
+const $=id=>document.getElementById(id);
+const cv=$('cv'),ctx=cv.getContext('2d');
+
+
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const P=(r,a)=>[r*Math.sin(a),-r*Math.cos(a)];
+
+function shape(c,type,r1,r2,h){
+ const d=r2-r1,m=(r1+r2)/2;
+ c.beginPath();
+ if(type===0){const w=h*.95;c.moveTo(...P(r1,-w*.3));c.bezierCurveTo(...P(r1+d*.45,-w),...P(r1+d*.85,-w*.55),...P(r2,0));c.bezierCurveTo(...P(r1+d*.85,w*.55),...P(r1+d*.45,w),...P(r1,w*.3));c.closePath()}
+ else if(type===1){c.moveTo(...P(r1,-h*.9));c.lineTo(...P(r2,0));c.lineTo(...P(r1,h*.9));c.closePath()}
+ else if(type===2){c.moveTo(...P(r1,-h));c.quadraticCurveTo(...P(r1+d*1.9,0),...P(r1,h));c.arc(0,0,r1,h-Math.PI/2,-h-Math.PI/2,true);c.closePath()}
+ else if(type===3){const rr=Math.min(d*.42,m*Math.sin(h)*.85);const [x,y]=P(m,0);c.moveTo(x+rr,y);c.arc(x,y,rr,0,TAU);const s=rr*.35,[x2,y2]=P(m,h);c.moveTo(x2+s,y2);c.arc(x2,y2,s,0,TAU)}
+ else if(type===4){c.moveTo(...P(r1,0));c.quadraticCurveTo(...P(m,-h*1.1),...P(r2,0));c.quadraticCurveTo(...P(m,h*1.1),...P(r1,0));c.closePath()}
+ else if(type===5){c.moveTo(...P(r1,0));c.bezierCurveTo(...P(r2+d*.25,-h*.95),...P(r2+d*.25,h*.95),...P(r1,0));c.closePath()}
+ else{c.moveTo(...P(r1,0));c.lineTo(...P(m,-h*.7));c.lineTo(...P(r2,0));c.lineTo(...P(m,h*.7));c.closePath()}
+}
+
+function render(c,S){
+ const R=S/2,pal=PALS[st.pal]||PALS.Azulejo,sty='colorear',rnd=rng(+st.seed||0);
+ const ink=sty==='colorear'?'#000':'#1d1d1b';
+ const lw=st.lw*S/1000;
+ c.setTransform(1,0,0,1,0,0);
+ c.fillStyle=sty==='neon'?'#0b0f14':'#ffffff';c.fillRect(0,0,S,S);
+ c.translate(R,R);c.lineJoin='round';c.lineCap='round';
+ const paint=(col,w=lw)=>{c.lineWidth=w;
+  if(sty==='neon'){c.strokeStyle=col;c.stroke()}
+  else{c.fillStyle=sty==='colorear'?'#fff':col;c.fill();c.strokeStyle=ink;c.stroke()}};
+ const pick=()=>pal[Math.floor(rnd()*pal.length)];
+ const L=+st.layers,n=+st.sym;
+ const ws=Array.from({length:L},()=>.6+rnd());const tot=ws.reduce((a,b)=>a+b,0);
+ const r0=R*.1,edges=[r0];ws.forEach(w=>edges.push(edges.at(-1)+w/tot*(R*.94-r0)));
+ let prev=-1;
+ for(let i=L-1;i>=0;i--){
+  const r1=edges[i],r2=edges[i+1],d=r2-r1;
+  let type=Math.floor(rnd()*7);if(type===prev)type=(type+1)%7;prev=type;
+  const cnt=n*(rnd()<.3&&r1>R*.3?2:1),h=Math.PI/cnt,off=rnd()<.5?0:h;
+  const col=pick(),col2=pick(),band=rnd()<.45,ring=rnd()<.55,inner=rnd()<.4;
+  if(band){c.beginPath();c.arc(0,0,r2,0,TAU);c.moveTo(r1,0);c.arc(0,0,r1,0,TAU,true);paint(sty==='neon'?col2:col2+'55',lw*.6)}
+  for(let k=0;k<cnt;k++){
+   c.save();c.rotate(off+k*TAU/cnt);
+   shape(c,type,r1,r2,h);paint(col);
+   if(inner&&type!==3){shape(c,type,r1+d*.28,r2-d*.12,h*.5);paint(col2,lw*.7)}
+   if(type===0||type===4){c.beginPath();c.moveTo(...P(r1+d*.12,0));c.lineTo(...P(r2-d*.18,0));c.lineWidth=lw*.6;c.strokeStyle=sty==='neon'?col2:ink;c.stroke()}
+   c.restore()}
+  if(ring){c.beginPath();c.arc(0,0,r1,0,TAU);c.lineWidth=lw*.8;c.strokeStyle=sty==='neon'?col:ink;c.stroke()}
+ }
+ c.beginPath();c.arc(0,0,R*.94,0,TAU);c.lineWidth=lw;c.strokeStyle=ink;c.stroke();
+ c.beginPath();c.arc(0,0,r0,0,TAU);paint(pick());
+ c.beginPath();c.arc(0,0,r0*.45,0,TAU);paint(pick(),lw*.8);
+ for(let k=0;k<n;k++){const[x,y]=P(r0*.72,k*TAU/n);c.beginPath();c.arc(x,y,r0*.09,0,TAU);paint(pal[0],lw*.5)}
+ const sc=sty==='neon'?pal[3]:ink;
+ for(const s of strokes){
+  if(s.length<2)continue;
+  for(let k=0;k<n;k++)for(const f of (st.mirror?[1,-1]:[1])){
+   c.save();c.rotate(k*TAU/n);c.scale(f,1);c.beginPath();
+   s.forEach(([x,y],j)=>j?c.lineTo(x*R,y*R):c.moveTo(x*R,y*R));
+   c.lineWidth=lw*1.2;c.strokeStyle=sc;c.stroke();c.restore()}
+ }
+}
+
+let queued=false;
+function draw(){if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;render(ctx,cv.width)})}
+
+function sync(){
+ for(const k of ['sym','layers','lw']){$(k).value=st[k];$('o-'+k).textContent=st[k]}
+ $('seed').value=st.seed;$('mirror').checked=!!st.mirror;
+   $('cap').textContent='Semilla '+st.seed+' · la misma semilla y los mismos ajustes dan siempre el mismo mandala';
+ $('atras').disabled=!hist.length;$('undo').disabled=$('clear').disabled=!strokes.length;
+ try{localStorage.setItem('mandala.bn',JSON.stringify(st))}catch(e){}
+ draw();
+}
+
+for(const k of ['sym','layers','lw'])$(k).addEventListener('input',e=>{st[k]=+e.target.value;sync()});
+$('seed').addEventListener('input',e=>{const v=parseInt(e.target.value,10);if(!isNaN(v)){st.seed=Math.abs(v)%1000000;$('cap').textContent='Semilla '+st.seed;draw();try{localStorage.setItem('mandala.bn',JSON.stringify(st))}catch(e){}}});
+$('mirror').addEventListener('change',e=>{st.mirror=e.target.checked;sync()});
+$('nuevo').addEventListener('click',()=>{hist.push({...st});if(hist.length>50)hist.shift();
+ const r=Math.random;st.seed=Math.floor(r()*1000000);st.sym=4+Math.floor(r()*9)*2;st.layers=4+Math.floor(r()*7);sync()});
+$('atras').addEventListener('click',()=>{if(hist.length){st=hist.pop();sync()}});
+$('undo').addEventListener('click',()=>{strokes.pop();sync()});
+$('clear').addEventListener('click',()=>{strokes=[];sync()});
+
+let cur=null;
+$('draw').addEventListener('change',e=>{cv.classList.toggle('draw',e.target.checked)});
+const pt=e=>{const b=cv.getBoundingClientRect();return[((e.clientX-b.left)/b.width-.5)*2,((e.clientY-b.top)/b.height-.5)*2]};
+cv.addEventListener('pointerdown',e=>{if(!$('draw').checked)return;e.preventDefault();cv.setPointerCapture(e.pointerId);cur=[pt(e)];strokes.push(cur);draw()});
+cv.addEventListener('pointermove',e=>{if(!cur)return;cur.push(pt(e));draw()});
+const end=()=>{if(cur){cur=null;sync()}};
+cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+
+const say=t=>{$('msg').textContent=t};
+const dlP=(window.claude&&typeof window.claude.use==='function')?window.claude.use('downloads').catch(()=>null):Promise.resolve('local');
+async function save(name,blob){
+ const d=await dlP;
+ if(d==='local'){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);say('Descargado: '+name);return}
+ if(!d){say('Las descargas no están disponibles en esta vista. Abre la página en claude.ai o descárgala y ábrela en el navegador.');return}
+ try{await d.save({filename:name,data:blob});say('Guardado: '+name)}
+ catch(e){const c=e&&e.code;say(c==='declined'?'Descarga cancelada.':c==='host_unavailable'?'Esta app no puede guardar archivos: abre la página en un navegador u ordenador.':'No se pudo descargar ('+(c||'error')+').')}
+}
+function bigCanvas(S){const o=document.createElement('canvas');o.width=o.height=S;render(o.getContext('2d'),S);return o}
+
+$('png').addEventListener('click',()=>{say('Preparando imagen…');bigCanvas(2400).toBlob(b=>b?save('mandala-'+st.seed+'.png',b):say('No se pudo crear la imagen.'),'image/png')});
+
+function pdfBlob(jpeg,W,H,nameLine){
+ const enc=new TextEncoder(),parts=[],offs=[];let len=0;
+ const push=x=>{const b=typeof x==='string'?enc.encode(x):x;parts.push(b);len+=b.length};
+ const obj=(i,s)=>{offs[i]=len;push(s)};
+ const PW=595.28,PH=841.89,size=483,x=(PW-size)/2,y=(PH-size)/2-(nameLine?20:0);
+ const cs=(nameLine?'BT /F1 12 Tf 56 780 Td (Nombre: ________________________________     Fecha: ______________) Tj ET\n':'')+`q ${size} 0 0 ${size} ${x.toFixed(2)} ${y.toFixed(2)} cm /Im0 Do Q`;
+ push('%PDF-1.4\n');
+ obj(1,'1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+ obj(2,'2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n');
+ obj(3,`3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /XObject << /Im0 4 0 R >> /Font << /F1 6 0 R >> >> /Contents 5 0 R >>\nendobj\n`);
+ obj(4,`4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${W} /Height ${H} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpeg.length} >>\nstream\n`);
+ push(jpeg);push('\nendstream\nendobj\n');
+ obj(5,`5 0 obj\n<< /Length ${enc.encode(cs).length} >>\nstream\n${cs}\nendstream\nendobj\n`);
+ obj(6,'6 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n');
+ const xr=len;let t='xref\n0 7\n0000000000 65535 f \n';
+ for(let i=1;i<=6;i++)t+=String(offs[i]).padStart(10,'0')+' 00000 n \n';
+ push(t+`trailer\n<< /Size 7 /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF\n`);
+ return new Blob(parts,{type:'application/pdf'});
+}
+$('pdf').addEventListener('click',()=>{
+ say('Preparando PDF…');
+ const S=2000,url=bigCanvas(S).toDataURL('image/jpeg',.92),bin=atob(url.split(',')[1]),j=new Uint8Array(bin.length);
+ for(let i=0;i<bin.length;i++)j[i]=bin.charCodeAt(i);
+ save('mandala-'+st.seed+'.pdf',pdfBlob(j,S,S,$('nameline').checked));
+});
+
+sync();
+}
+</script>
+</body>
+</html>

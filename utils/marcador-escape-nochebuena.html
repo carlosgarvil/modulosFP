@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Operación Nochebuena · Marcador</title>
+<style>
+  :root{
+    --bg:#0f1f1a; --panel:#16302a; --line:#28473f; --text:#f4f1ea; --muted:#a9b8b2;
+    --red:#e0483e; --gold:#f2c14e; --green:#4fbf7f;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,"Segoe UI",Ubuntu,sans-serif;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+  header{flex-shrink:0}
+  header{display:flex;flex-wrap:wrap;align-items:center;gap:16px 28px;padding:18px 28px;border-bottom:2px solid var(--line)}
+  h1{margin:0;font-size:30px;color:var(--gold);letter-spacing:.02em}
+  h1 small{display:block;font-size:14px;color:var(--muted);font-weight:500;letter-spacing:.08em;text-transform:uppercase}
+  .reloj{font:700 56px/1 ui-monospace,"Cascadia Mono","DejaVu Sans Mono",monospace;min-width:200px;text-align:center}
+  .reloj.parado{color:var(--muted)}
+  button{font:inherit;font-weight:600;border:0;border-radius:10px;padding:10px 16px;cursor:pointer;background:var(--line);color:var(--text)}
+  button:hover{filter:brightness(1.2)}
+  button.prim{background:var(--red)}
+  button.ok{background:var(--green);color:#0b1a14}
+  .ctrl{display:flex;gap:8px;flex-wrap:wrap}
+  .nuevo{display:flex;gap:8px;margin-left:auto}
+  .nuevo input{font:inherit;font-size:18px;padding:10px 14px;border-radius:10px;border:2px solid var(--line);background:var(--panel);color:var(--text);width:260px}
+  main{flex:1;min-height:0;display:flex;gap:24px;padding:20px 28px;align-items:stretch}
+  .tablero{--d:170px;--k:1;flex:1;min-width:0;min-height:0;display:grid;grid-template-columns:repeat(var(--cols,4),minmax(0,1fr));align-content:center;gap:var(--gy,20px) var(--gx,16px)}
+  .grupo{display:flex;flex-direction:column;align-items:center;gap:calc(6px * var(--k));min-width:0;height:100%;box-sizing:border-box;padding:calc(12px * var(--k)) calc(8px * var(--k));border:1.5px solid var(--line);border-radius:calc(18px * var(--k));background:rgba(255,255,255,.02)}
+  .circulo{position:relative;width:var(--d);height:var(--d);flex-shrink:0;border-radius:50%;padding:0;cursor:pointer;
+           background:conic-gradient(var(--color) calc(var(--p) * 1%), var(--line) 0);display:flex;align-items:center;justify-content:center}
+  .circulo::before{content:"";position:absolute;inset:calc(var(--d) * 0.08);border-radius:50%;background:var(--panel)}
+  .circulo .num{position:relative;font:800 calc(var(--d) * 0.29)/1 ui-monospace,"DejaVu Sans Mono",monospace;color:var(--text)}
+  .circulo .num small{font-size:calc(var(--d) * 0.15);color:var(--muted)}
+  .circulo.fin::before{background:var(--red)}
+  .circulo.fin .num{font-size:calc(var(--d) * 0.13);font-family:inherit;text-align:center;line-height:1.15}
+  .nombre{font-size:calc(21px * var(--k));font-weight:700;text-align:center;line-height:1.2;max-width:100%;padding:0 4px}
+  .nombre:focus{outline:2px solid var(--gold)}
+  .numgrupo{font-size:calc(15px * var(--k));font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:calc(2px * var(--k))}
+  .estado{font-size:calc(14px * var(--k));font-weight:700;color:var(--gold);text-align:center}
+  .estado:empty{display:none}
+  .acc{display:flex;gap:6px;align-items:center}
+  .acc button{font-size:calc(20px * var(--k));width:calc(42px * var(--k));height:calc(42px * var(--k));padding:0}
+  .acc .borrar{font-size:calc(15px * var(--k));width:calc(34px * var(--k));height:calc(34px * var(--k));background:none;color:var(--muted)}
+  .acc .aviso{font-weight:700;color:var(--gold);margin-right:4px}
+  .acc .conf{width:auto;height:42px;padding:0 14px;font-size:16px}
+  .vacio{grid-column:1/-1;color:var(--muted);font-size:20px;padding:40px 0;text-align:center}
+  aside{width:320px;flex-shrink:0;background:var(--panel);border-radius:14px;padding:14px 16px;overflow-y:auto;max-height:100%}
+  aside h2{margin:0 0 10px;font-size:18px;color:var(--gold)}
+  .plan{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+  .plan li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;font-size:15px;line-height:1.35;padding:6px 8px;border-radius:8px;color:var(--muted)}
+  .plan li b{font-family:ui-monospace,monospace;color:var(--muted)}
+  .plan li.ya{color:var(--text);background:#0c1915}
+  .plan li.ya b{color:var(--gold)}
+  .plan li.sol.ya{border-left:4px solid var(--red)}
+  .plan code{font-family:ui-monospace,"DejaVu Sans Mono",monospace;color:var(--gold);font-size:14px}
+  .plan li.proxima{outline:2px dashed var(--gold)}
+  .oculto{display:none}
+  button.ico{width:46px;height:46px;padding:0;display:inline-flex;align-items:center;justify-content:center}
+  button.ico svg{width:24px;height:24px}
+  button.ico.off{color:var(--muted);background:#0c1915;outline:1.5px solid var(--line)}
+  button.ico.confirmar{width:auto;padding:0 14px;gap:8px;background:var(--red)}
+  .proxima-cuenta{font:700 15px ui-monospace,monospace;color:var(--muted);margin:-4px 0 10px}
+  .proxima-cuenta b{color:var(--gold)}
+  .aviso-pista{position:fixed;left:50%;top:110px;transform:translateX(-50%);z-index:10;width:min(900px,92vw);
+    background:var(--gold);color:#1b1306;border-radius:18px;padding:22px 28px 18px;box-shadow:0 20px 60px rgba(0,0,0,.55);
+    animation:entra .35s ease-out}
+  .aviso-pista.sol{background:var(--red);color:#fff}
+  .aviso-pista h3{margin:0 0 8px;font-size:22px;text-transform:uppercase;letter-spacing:.08em}
+  .aviso-pista p{margin:0;font-size:30px;font-weight:700;line-height:1.3}
+  .aviso-pista code{display:inline-block;margin-top:10px;font:700 34px ui-monospace,"DejaVu Sans Mono",monospace;background:rgba(0,0,0,.25);padding:6px 14px;border-radius:10px}
+  .aviso-pista button{position:absolute;top:12px;right:14px;background:rgba(0,0,0,.2);color:inherit;font-size:16px}
+  @keyframes entra{from{transform:translate(-50%,-30px);opacity:0}}
+  @media (prefers-reduced-motion:reduce){.aviso-pista{animation:none}}
+  @media (max-width:900px){aside{width:240px}}
+</style>
+</head>
+<body>
+<header>
+  <h1><small>Escape room Linux</small>Operación Nochebuena</h1>
+  <div class="reloj parado" id="reloj">00:00</div>
+  <div class="ctrl">
+    <button class="prim" id="bInicio">▶ Empezar</button>
+    <button id="bReset" class="ico"></button>
+    <button id="bPlan" class="ico"></button>
+    <button id="bSonido" class="ico"></button>
+  </div>
+  <div class="nuevo">
+    <button class="ok" id="bNuevo" style="font-size:20px;padding:12px 22px">+ Nuevo grupo</button>
+  </div>
+</header>
+
+<main>
+  <section class="tablero" id="tablero"></section>
+  <aside id="panelPlan">
+    <h2>Pistas y soluciones</h2>
+    <div class="proxima-cuenta" id="cuenta"></div>
+    <ul class="plan" id="plan"></ul>
+  </aside>
+</main>
+<div id="aviso" class="aviso-pista oculto" role="alert"></div>
+
+<script>
+// Nombres graciosos: cada grupo nuevo recibe uno al azar que no esté ya usado
+const NOMBRES = [
+  'Elfos Despistados','Renos Sin GPS','Polvorones Explosivos','Reyes Magos Sin Cobertura',
+  'Turrones Indestructibles','Pastorcillos Hackers','Mazapanes Rebeldes','Camellos Con Prisa',
+  'Cascabeles Desafinados','Trineos Sin Frenos','Belenes Low Cost','Villancicos Remezclados',
+  'Elfos En Huelga','Renos Con WiFi','Estrellas Fugadas','Calcetines Perdidos',
+  'Zambombas Supersónicas','Pajes Sin Batería','Roscones Sorpresa','Uvas Impuntuales'
+];
+
+// Fases: 0..6 = cascabeles encontrados; 7 = ¡Navidad salvada! (han ejecutado salvar_navidad)
+const TOTAL = 6, FIN = 7;
+
+// Planificación (minutos desde que pulsas Empezar). Sin nombrar directorios.
+const PLAN = [
+  {m:9,  t:'Pista cascabel 1: los elfos se esconden detrás de un punto. ¿Qué opción de ls enseña lo oculto?'},
+  {m:11, sol:1, t:'Solución cascabel 1:', cmd:'ls -a'},
+  {m:14, t:'Pista cascabel 2: hay un comando para buscar texto dentro de un archivo. Empieza por g.'},
+  {m:16, sol:1, t:'Solución cascabel 2:', cmd:'grep CASCABEL trineo.log'},
+  {m:21, t:'Pista cascabel 3: ls -l muestra el tamaño… ¿se puede ordenar? ¿Y ver solo el final de un archivo?'},
+  {m:23, sol:1, t:'Solución cascabel 3:', cmd:'ls -lS  ·  tail -1 <archivo>'},
+  {m:26, t:'Pista cascabel 4: mirad los permisos con ls -l. ¿Qué letra falta?'},
+  {m:28, sol:1, t:'Solución cascabel 4:', cmd:'chmod +x abrir_saco.sh  ·  ./abrir_saco.sh'},
+  {m:32, t:'Pista cascabel 5: necesitáis los poderes del superusuario. Ojo: sudo cd no funciona.'},
+  {m:34, sol:1, t:'Solución cascabel 5:', cmd:'sudo ls <carpeta>  ·  sudo cat <archivo>'},
+  {m:37, t:'Pista cascabel 6: find busca archivos por nombre; los errores se tiran a la basura.'},
+  {m:39, sol:1, t:'Solución cascabel 6:', cmd:'find / -name llave_trineo.txt 2>/dev/null'},
+  {m:45, t:'¡Fin del juego! Puesta en común.'}
+];
+
+// Estado (se guarda en el navegador)
+const CLAVE = 'nochebuena-marcador-v4';
+let estado = {grupos: [], inicio: null, ultimoId: 0, verPlan: true, avisados: 0, sonido: true};
+try { const s = JSON.parse(localStorage.getItem(CLAVE)); if (s) estado = Object.assign(estado, s); } catch (e) {}
+function guardar(){ try { localStorage.setItem(CLAVE, JSON.stringify(estado)); } catch (e) {} }
+
+let porBorrar = null;      // id del grupo pendiente de confirmar
+let resetPendiente = null; // temporizador del doble clic en Reiniciar
+const $ = (id) => document.getElementById(id);
+const mmss = (s) => String(Math.floor(s/60)).padStart(2,'0') + ':' + String(s%60).padStart(2,'0');
+const segundos = () => estado.inicio ? Math.floor((Date.now() - estado.inicio)/1000) : 0;
+
+function nombreLibre(){
+  const usados = estado.grupos.map(g => g.nombre);
+  let libres = NOMBRES.filter(n => !usados.includes(n));
+  if (!libres.length) libres = NOMBRES;
+  return libres[Math.floor(Math.random() * libres.length)];
+}
+function anadir(){
+  const num = estado.grupos.length ? Math.max(...estado.grupos.map(g => g.num || 0)) + 1 : 1;
+  estado.grupos.push({id: ++estado.ultimoId, num, nombre: nombreLibre(), fase: 0, fin: null});
+  guardar(); pintar();
+}
+function mover(g, d){
+  g.fase = Math.max(0, Math.min(FIN, g.fase + d));
+  if (g.fase === FIN) { if (g.fin === null) g.fin = segundos(); } else g.fin = null;
+  guardar(); pintar();
+}
+
+function pintar(){
+  const tab = $('tablero'); tab.innerHTML = '';
+  if (!estado.grupos.length){
+    tab.innerHTML = '<div class="vacio">Pulsa «+ Nuevo grupo» por cada grupo ↑</div>'; ajustar(); return;
+  }
+  const acabados = estado.grupos.filter(g => g.fin !== null).sort((a,b) => a.fin - b.fin);
+
+  estado.grupos.forEach(g => {
+    const caja = document.createElement('div'); caja.className = 'grupo';
+
+    const c = document.createElement('button');
+    c.type = 'button';
+    c.className = 'circulo' + (g.fase === FIN ? ' fin' : '');
+    const pct = g.fase === FIN ? 100 : Math.round(g.fase / TOTAL * 100);
+    c.style.setProperty('--p', pct);
+    c.style.setProperty('--color', g.fase === FIN ? 'var(--gold)' : (g.fase === TOTAL ? 'var(--gold)' : 'var(--green)'));
+    c.setAttribute('aria-label', `${g.nombre}: avanzar`);
+    c.title = 'Clic: avanzar · Clic derecho: retroceder';
+    c.innerHTML = g.fase === FIN
+      ? '<span class="num">¡Navidad<br>salvada!</span>'
+      : `<span class="num">${g.fase}<small>/${TOTAL}</small></span>`;
+    c.addEventListener('click', () => mover(g, +1));
+    c.addEventListener('contextmenu', e => { e.preventDefault(); mover(g, -1); });
+    caja.appendChild(c);
+    const acc = document.createElement('div'); acc.className = 'acc';
+    caja.appendChild(acc);
+
+    const numero = document.createElement('div'); numero.className = 'numgrupo';
+    numero.textContent = 'Grupo ' + g.num;
+    caja.appendChild(numero);
+
+    const nom = document.createElement('div');
+    nom.className = 'nombre'; nom.textContent = g.nombre;
+    caja.appendChild(nom);
+
+    const est = document.createElement('div'); est.className = 'estado';
+    const puesto = acabados.indexOf(g);
+    est.textContent = puesto >= 0 ? `🏆 ${puesto + 1}º puesto · ${mmss(g.fin)}`
+                    : g.fase === TOTAL ? '¡Todos los cascabeles!' : '';
+    caja.appendChild(est);
+
+    const menos = document.createElement('button'); menos.textContent = '−'; menos.setAttribute('aria-label', 'Retroceder ' + g.nombre);
+    menos.addEventListener('click', () => mover(g, -1));
+    const mas = document.createElement('button'); mas.textContent = '+'; mas.className = 'ok'; mas.setAttribute('aria-label', 'Avanzar ' + g.nombre);
+    mas.addEventListener('click', () => mover(g, +1));
+    const borrar = document.createElement('button'); borrar.textContent = '✕'; borrar.className = 'borrar';
+    borrar.title = 'Eliminar grupo'; borrar.setAttribute('aria-label', 'Eliminar grupo ' + g.num);
+    borrar.addEventListener('click', () => { porBorrar = g.id; pintar(); });
+    if (porBorrar === g.id) {
+      // Segundo paso: confirmar dentro de la propia página
+      const aviso = document.createElement('span'); aviso.className = 'aviso'; aviso.textContent = '¿Eliminar?';
+      const si = document.createElement('button'); si.textContent = 'Sí'; si.className = 'prim conf';
+      si.addEventListener('click', () => { estado.grupos = estado.grupos.filter(x => x !== g); porBorrar = null; guardar(); pintar(); });
+      const no = document.createElement('button'); no.textContent = 'No'; no.className = 'conf';
+      no.addEventListener('click', () => { porBorrar = null; pintar(); });
+      acc.append(aviso, si, no);
+    } else {
+      acc.append(menos, mas, borrar);
+    }
+
+    tab.appendChild(caja);
+  });
+  ajustar();
+}
+
+function pintarPlan(){
+  const min = segundos() / 60;
+  const lista = $('plan'); lista.innerHTML = '';
+  let proxima = false;
+  PLAN.forEach(p => {
+    const li = document.createElement('li');
+    const ya = estado.inicio && min >= p.m;
+    li.className = (p.sol ? 'sol ' : '') + (ya ? 'ya' : '');
+    if (!ya && estado.inicio && !proxima){ li.classList.add('proxima'); proxima = true; }
+    const texto = ya ? (p.cmd ? `${p.t}<br><code>${p.cmd.replace(/</g,'&lt;')}</code>` : p.t)
+                     : (p.sol ? 'Solución (se mostrará en este minuto)' : 'Pista (se mostrará en este minuto)');
+    li.innerHTML = `<b>${String(p.m).padStart(2,'0')}'</b><span>${texto}</span>`;
+    lista.appendChild(li);
+  });
+  $('panelPlan').classList.toggle('oculto', !estado.verPlan);
+  pintarBotones();
+}
+
+function tic(){
+  $('reloj').textContent = mmss(segundos());
+  $('reloj').classList.toggle('parado', !estado.inicio);
+  $('bInicio').classList.toggle('oculto', !!estado.inicio);
+  pintarPlan();
+  revisarAvisos();
+}
+
+// ---------- Avisos de pista / solución ----------
+let ocultarAviso = null, audio = null;
+function pitido(sol){
+  if (!estado.sonido) return;
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    const notas = sol ? [784, 659, 523] : [659, 784, 1047];   // cascabel ascendente (pista) o descendente (solución)
+    notas.forEach((f, i) => {
+      const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + i * 0.18;
+      o.type = 'triangle'; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.35, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.5);
+      o.connect(g).connect(audio.destination); o.start(t); o.stop(t + 0.55);
+    });
+  } catch (e) {}
+}
+function mostrarAviso(p){
+  const a = $('aviso');
+  const esc = (t) => t.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  a.className = 'aviso-pista' + (p.sol ? ' sol' : '');
+  a.innerHTML = `<button type="button" id="bCerrarAviso">Cerrar ✕</button>
+    <h3>${p.sol ? '🔴 Solución' : '🟡 Pista'} · minuto ${p.m}</h3>
+    <p>${esc(p.t)}</p>${p.cmd ? `<code>${esc(p.cmd)}</code>` : ''}`;
+  $('bCerrarAviso').addEventListener('click', () => a.classList.add('oculto'));
+  clearTimeout(ocultarAviso);
+  ocultarAviso = setTimeout(() => a.classList.add('oculto'), 20000);
+  pitido(p.sol);
+}
+function revisarAvisos(){
+  const min = segundos() / 60;
+  const toca = estado.inicio ? PLAN.filter(p => min >= p.m).length : 0;
+  if (toca > estado.avisados){
+    estado.avisados = toca; guardar();
+    if (estado.verPlan) mostrarAviso(PLAN[toca - 1]);   // con las pistas silenciadas no sale nada        // si se acumulan varios (p. ej. al recargar), solo el último
+  }
+  const sig = PLAN[toca];
+  $('cuenta').innerHTML = !estado.inicio ? 'Pulsa «Empezar» para activar los avisos'
+    : sig ? `Próxima ${sig.sol ? 'solución' : 'pista'} en <b>${mmss(Math.max(0, Math.ceil(sig.m * 60 - segundos())))}</b>`
+          : 'No quedan más pistas';
+}
+// ---------- Botones de icono ----------
+const svg = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const ICO = {
+  campana:   svg('<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>'),
+  campanaNo: svg('<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/><path d="M3 3l18 18"/>'),
+  lupa:      svg('<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>'),
+  lupaNo:    svg('<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/><path d="M3 3l18 18"/>'),
+  reiniciar: svg('<path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/>')
+};
+function ponIcono(b, icono, ayuda, off){
+  b.innerHTML = icono; b.title = ayuda; b.setAttribute('aria-label', ayuda);
+  b.classList.toggle('off', !!off);
+}
+function pintarBotones(){
+  ponIcono($('bSonido'), estado.sonido ? ICO.campana : ICO.campanaNo,
+    estado.sonido ? 'Sonido de los avisos activado (clic para silenciarlo)' : 'Sonido de los avisos silenciado (clic para activarlo)', !estado.sonido);
+  ponIcono($('bPlan'), estado.verPlan ? ICO.lupa : ICO.lupaNo,
+    estado.verPlan ? 'Pistas activadas: salen avisos y el panel (clic para desactivarlas)' : 'Pistas desactivadas: sin avisos ni panel (clic para activarlas)', !estado.verPlan);
+  if (!resetPendiente) ponIcono($('bReset'), ICO.reiniciar, 'Reiniciar: cronómetro a cero y todos los grupos a 0/6 (pide confirmación)');
+}
+$('bSonido').addEventListener('click', () => {
+  estado.sonido = !estado.sonido; guardar(); pintarBotones();
+  if (estado.sonido) pitido(false);
+});
+$('bInicio').addEventListener('click', () => { estado.inicio = Date.now(); estado.avisados = 0; guardar(); pitido(false); tic(); });
+$('bReset').addEventListener('click', () => {
+  const b = $('bReset');
+  if (!resetPendiente) {   // primer clic: pide confirmación
+    b.innerHTML = ICO.reiniciar + '¿Seguro?'; b.classList.add('confirmar'); b.title = 'Pulsa otra vez para reiniciar';
+    resetPendiente = setTimeout(() => { resetPendiente = null; b.classList.remove('confirmar'); pintarBotones(); }, 4000);
+    return;
+  }
+  clearTimeout(resetPendiente); resetPendiente = null; b.classList.remove('confirmar');
+  estado.inicio = null; estado.avisados = 0; $('aviso').classList.add('oculto'); estado.grupos.forEach(g => { g.fase = 0; g.fin = null; });
+  guardar(); pintar(); tic();
+});
+$('bPlan').addEventListener('click', () => {
+  estado.verPlan = !estado.verPlan; guardar();
+  if (!estado.verPlan) $('aviso').classList.add('oculto');
+  pintarPlan();
+});
+$('bNuevo').addEventListener('click', anadir);
+
+// ---------- Que todos los círculos quepan siempre en pantalla ----------
+// Prueba todas las combinaciones de columnas y se queda con la que da el círculo más grande.
+function ajustar(){
+  const tab = $('tablero');
+  const n = Math.max(1, estado.grupos.length);
+  const W = tab.clientWidth, H = tab.clientHeight;
+  if (!W || !H) return;
+  const GX = 16, GY = 18, EXTRA = 175, MAXD = 240;   // EXTRA: alto de rótulo + nombre + botones a tamaño normal
+  let mejor = {d: 0, cols: 1};
+  for (let cols = 1; cols <= n; cols++){
+    const rows = Math.ceil(n / cols);
+    const cw = (W - GX * (cols - 1)) / cols;
+    const ch = (H - GY * (rows - 1)) / rows;
+    // alto de una celda = d + EXTRA*k, con k = min(1, d/170)
+    const porAlto = ch >= 170 + EXTRA ? ch - EXTRA : ch / (1 + EXTRA / 170);
+    const d = Math.min(cw * 0.82, porAlto, MAXD);
+    if (d > mejor.d) mejor = {d, cols};
+  }
+  const d = Math.max(40, Math.floor(mejor.d));
+  tab.style.setProperty('--d', d + 'px');
+  tab.style.setProperty('--k', Math.min(1, d / 170).toFixed(3));
+  tab.style.setProperty('--cols', mejor.cols);
+  tab.style.setProperty('--gx', GX + 'px');
+  tab.style.setProperty('--gy', GY + 'px');
+}
+new ResizeObserver(ajustar).observe($('tablero'));
+
+pintar(); tic();
+setInterval(tic, 1000);
+</script>
+</body>
+</html>

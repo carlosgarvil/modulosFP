@@ -74,6 +74,10 @@
   @keyframes entra{from{transform:translate(-50%,-30px);opacity:0}}
   @media (prefers-reduced-motion:reduce){.aviso-pista{animation:none}}
   @media (max-width:900px){aside{width:240px}}
+  #ayuda{width:min(840px,94vw);padding:24px;border:2px solid var(--line);border-radius:16px;background:var(--panel);color:var(--text)}
+  #ayuda::backdrop{background:rgba(0,0,0,.65)}
+  #ayuda h2{margin:0;color:var(--gold)}
+  #ayuda code{display:block;background:var(--bg);padding:16px;border-radius:10px;overflow-wrap:anywhere;user-select:all;font-size:16px}
 </style>
 </head>
 <body>
@@ -85,11 +89,19 @@
     <button id="bReset" class="ico"></button>
     <button id="bPlan" class="ico"></button>
     <button id="bSonido" class="ico"></button>
+    <button id="bAyuda" aria-haspopup="dialog">Ayuda</button>
   </div>
   <div class="nuevo">
     <button class="ok" id="bNuevo" style="font-size:20px;padding:12px 22px">+ Nuevo grupo</button>
   </div>
 </header>
+<dialog id="ayuda" aria-labelledby="tituloAyuda">
+  <h2 id="tituloAyuda">Cómo iniciar el reto</h2>
+  <p><strong>Solo para Linux.</strong> Abre una terminal y ejecuta este comando.</p>
+  <code>wget -qO- https://villalab.es/utils/escape-nochebuena/escape.sh | sudo bash</code>
+  <p>El comando descarga y ejecuta un script con permisos de administrador. Úsalo solo si confías en el origen.</p>
+  <form method="dialog"><button class="ok">Cerrar</button></form>
+</dialog>
 
 <main>
   <section class="tablero" id="tablero"></section>
@@ -102,6 +114,8 @@
 <div id="aviso" class="aviso-pista oculto" role="alert"></div>
 
 <script>
+document.getElementById('bAyuda').addEventListener('click', () => document.getElementById('ayuda').showModal());
+
 // Nombres graciosos: cada grupo nuevo recibe uno al azar que no esté ya usado
 const NOMBRES = [
   'Elfos Despistados','Renos Sin GPS','Polvorones Explosivos','Reyes Magos Sin Cobertura',

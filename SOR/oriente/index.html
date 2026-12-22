@@ -1,13 +1,19 @@
-<!doctype html><html lang="es"><meta charset="utf-8"><title>Pasaporte de Oriente</title>
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Pasaporte de Oriente</title>
 <style>@page{size:A4;margin:16mm}body{max-width:740px;margin:3% auto;font:16px/1.4 Segoe UI,sans-serif;color:#142d39}header{border-top:6px solid #a13224;border-bottom:1px solid #bb9354;padding:12px 0;color:#92341d;letter-spacing:2px;font-weight:bold}h1{font: bold 38px Georgia;margin:12px 0}article{border-top:1px solid #adbcbf;padding:9px 0}b{color:#006252}span{float:right;color:#943128}summary{cursor:pointer;color:#82551c}footer{border:2px solid #006252;padding:12px}code{font-size:14px}@media print{body{font-size:11pt;margin:0}details{display:none}}</style>
 <header>★ &nbsp; CORREO REAL &nbsp; / &nbsp; SOR &nbsp; / &nbsp; 5 DE ENERO</header>
 <h1>Operación Estrella de Oriente</h1><section style="background:#fff5df;padding:16px;border-left:4px solid #bb9354">
-<b>Antes de empezar · Cliente Windows unido a sor.local</b>
-<p><a style="display:inline-block;background:#006252;color:white;padding:10px 16px;text-decoration:none" href="Oriente-alumno.zip" download>Descargar el juego para Windows ↓</a></p>
-Extraed el ZIP en <code>C:\Oriente</code> del cliente con RSAT. Si el aula no tiene Internet, llevad la carpeta extraída a la máquina virtual. Esperad a que el docente confirme que el escenario está preparado. Abrid Windows PowerShell con la cuenta de prácticas indicada y ejecutad
-<pre style="overflow:auto">cd C:\Oriente
+<b>Cómo iniciar la partida · En el cliente Windows con RSAT</b>
+<p>Este HTML es la guía. El juego se abre en Windows PowerShell. Dejad Server Core encendido.</p>
+<p><a style="color:#006252;font-weight:bold" href="Oriente-alumno.zip" download>↓ Descargar el ZIP del alumnado</a> · Si la VM no tiene Internet, pasad el ZIP al cliente.</p>
+<ol>
+<li>En el cliente unido a <code>sor.local</code>, haced clic derecho sobre el ZIP → <strong>Extraer todo</strong>. Elegid <code>C:\Oriente</code>. Comprobad que veis <code>C:\Oriente\Oriente.ps1</code> directamente en esa carpeta.</li>
+<li>Esperad a que el profesor confirme que el escenario está listo. Usad la cuenta de prácticas indicada. En Inicio buscad <strong>Windows PowerShell</strong> y abridlo como administrador.</li>
+<li>Pegad estas dos líneas en PowerShell y pulsad Intro.</li></ol>
+<pre id="cmd" style="background:#142d39;color:white;padding:14px;overflow:auto">cd C:\Oriente
 .\Oriente.ps1 -Modo Jugar</pre>
-Podéis consultar este pasaporte aquí o abrir <code>Pasaporte.html</code> sin conexión. El juego se ejecuta en PowerShell.
+<button style="padding:9px 16px;background:#006252;color:white;border:0;cursor:pointer" onclick="navigator.clipboard.writeText(document.getElementById('cmd').textContent).then(()=>this.textContent='Copiado · Pegad en PowerShell').catch(()=>this.textContent='Seleccionad las líneas y pulsad Ctrl+C')">Copiar comandos</button>
+<p><b>¿Ha arrancado?</b> Veréis «El saco extraviado». Dejad la consola abierta, resolved la misión en otra ventana y volved a pulsar Intro para validar.</p>
+<details><summary>Si no arranca</summary>Si falta el archivo, revisad que no haya una subcarpeta dentro de C:\Oriente. Si Windows bloquea el script o falta ReyesSOR, avisad al profesor. No ejecutéis Preparar ni cambiéis la política de ejecución.</details>
 </section>
 Equipo __________________________ &nbsp; Puesto ______ &nbsp; Salida prevista 00:00
 <p>Son las 22:30. Los tres Reyes han recibido la misma carta y el trineo solo reconoce a una plantilla vacía. Tenéis 90 minutos para recuperar el reparto. Cada reparación y su pregunta os darán una palabra.</p>

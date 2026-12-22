@@ -1,0 +1,126 @@
+& {
+#requires -Version 5.1
+param([ValidateSet('Preparar','Jugar','Revisar','Demo')][string]$Modo='Jugar')
+$ErrorActionPreference='Stop'
+$quiz=@(
+ @('¿Dónde buscarías una cuenta del dominio?','Get-LocalUser','Usuarios y equipos de Active Directory','Administrador de tareas','B','Get-LocalUser consulta el cliente. RSAT permite consultar AD.'),
+ @('¿Qué permite conceder acceso a recursos a un equipo de personas?','Grupo de seguridad','Grupo de distribución','OU','A','Una OU organiza objetos. Un grupo de seguridad puede figurar en una ACL.'),
+ @('Dos cuentas tienen la misma ruta de perfil. ¿Qué corregirías?','El sufijo DNS','La letra de unidad','El directorio final de cada usuario','C','Cada usuario necesita su propia carpeta de perfil.'),
+ @('¿Qué es un derecho de usuario?','Leer un archivo','Iniciar sesión localmente','Modificar una carpeta','B','Los derechos autorizan acciones del sistema. Los permisos regulan el acceso a objetos.'),
+ @('¿Cómo consultas las GPO aplicadas al usuario en su sesión?','gpresult /r','ipconfig /all','Get-LocalUser','A','GPMC muestra vínculos. La aplicación depende también de la sesión y del filtrado.')
+)
+$reto=@(
+ 'El saco extraviado | 12 min | Crea Reparto dentro de ReyesSOR. Mueve allí a ro.melchor, ro.gaspar y ro.baltasar desde Entrada.',
+ 'Los pasajeros | 18 min | En Reparto crea RO-Correo (nombre y SAM), grupo global de seguridad con solo los tres Reyes. Repara RO-Trineo en Entrada para que su único miembro directo sea RO-Correo.',
+ 'Cartas cruzadas | 18 min | Corrige los perfiles de los tres Reyes. Usa la base del albarán y termina cada ruta con una barra inversa y el SAM individual. Solo atributos.',
+ 'La guía | 17 min | Copia ro.modelo de Entrada como Estrella (SAM ro.estrella) en Reparto. Mantén su departamento y añade la descripción Guia de Oriente. Déjala deshabilitada y fuera de RO-Correo.',
+ 'Orden de salida | 25 min | Vincula RO-Cabalgata solo a Reparto, habilitada y sin exigir. Bloquea la herencia en Reparto. Identifica la restricción de usuario y explica qué pasaría con una GPO superior exigida.'
+)
+function Test-Sello($i){
+ $q=$quiz[$i]
+ Write-Host $q[0]
+ Write-Host "A) $($q[1])   B) $($q[2])   C) $($q[3])"
+ do {
+  $a=(Read-Host 'A/B/C o S para salir').Trim()
+  if($a -eq 'S'){return $false}
+  if($a -ne $q[4]){Write-Host 'Revisa las opciones y vuelve a intentarlo.'}
+ } until($a -eq $q[4])
+ Write-Host $q[5] -ForegroundColor Green
+ return $true
+}
+if($Modo -eq 'Demo'){
+ foreach($i in 0..4){Write-Host $reto[$i];if(!(Test-Sello $i)){return}}
+ return
+}
+Import-Module ActiveDirectory
+Import-Module GroupPolicy
+$d=Get-ADDomain
+if($d.DNSRoot -ne 'sor.local' -or $env:USERDNSDOMAIN -ne 'sor.local'){throw 'Usa una sesión del dominio de prácticas sor.local.'}
+$dc=$d.PDCEmulator
+$root="OU=ReyesSOR,$($d.DistinguishedName)"
+$entrada="OU=Entrada,$root"
+$dest="OU=Reparto,$root"
+$base="\\$dc\CartasRO"
+$reyes='ro.melchor','ro.gaspar','ro.baltasar'
+$gpo='RO-Cabalgata'
+$key='HKCU\Software\Microsoft\Windows\CurrentVersion\Policies\Explorer'
+$marca='Operación Estrella SOR v1'
+$escenario=Get-ADOrganizationalUnit -SearchBase $d.DistinguishedName -SearchScope OneLevel -Filter "Name -eq 'ReyesSOR'" -Properties Description
+if(!$escenario -and $Modo -eq 'Revisar'){throw 'Falta ReyesSOR. Inicia el juego con -Modo Jugar.'}
+if(!$escenario){
+ if((Get-ADOrganizationalUnit -Filter "Name -eq 'ReyesSOR'") -or (Get-GPO -All | Where-Object DisplayName -eq $gpo)){throw 'Ya existe la OU o GPO. Sin cambios.'}
+ foreach($n in ($reyes+@('ro.modelo','ro.estrella','RO-Trineo','RO-Correo'))){
+  if(Get-ADObject -LDAPFilter "(sAMAccountName=$n)"){throw "SAM ocupado: $n"}
+ }
+ Write-Host "Solo VM aislada con instantánea de DC y cliente. Destino $dc / $root"
+ if((Read-Host 'Escribe REYES para crear los objetos') -cne 'REYES'){return}
+ New-ADOrganizationalUnit -Name ReyesSOR -Path $d.DistinguishedName -Description 'ReyesSOR en preparación'
+ New-ADOrganizationalUnit -Name Entrada -Path $root
+ foreach($n in $reyes){New-ADUser -Name $n -SamAccountName $n -Path $entrada -Enabled $false -ProfilePath "$base\comun"}
+ New-ADUser -Name ro.modelo -SamAccountName ro.modelo -Path $entrada -Department Logistica -Enabled $false
+ New-ADGroup -Name RO-Trineo -SamAccountName RO-Trineo -GroupScope DomainLocal -GroupCategory Security -Path $entrada
+ Add-ADGroupMember -Identity RO-Trineo -Members ro.modelo
+ New-GPO -Name $gpo -Comment $marca | Out-Null
+ Set-GPRegistryValue -Name $gpo -Key $key -ValueName NoControlPanel -Type DWord -Value 1 | Out-Null
+ Set-ADOrganizationalUnit -Identity $root -Description $marca
+ Write-Host 'Escenario preparado.'
+} elseif($escenario.Description -ne $marca){
+ throw 'ReyesSOR ya existe sin la marca de partida completa. Pide al docente que revise la OU. No se han realizado cambios.'
+} else {
+ Write-Host 'Escenario existente. Se conservan los cambios de AD.'
+}
+if($Modo -eq 'Preparar'){return}
+function Test-Mision($i){
+ $ou=Get-ADOrganizationalUnit -SearchBase $root -SearchScope OneLevel -Filter "Name -eq 'Reparto'"
+ if(!$ou){return $false}
+ $u=@(Get-ADUser -SearchBase $dest -SearchScope OneLevel -Filter * -Properties ProfilePath,Department,Description)
+ $r=@($u | Where-Object {$_.SamAccountName -in $reyes -and !$_.Enabled})
+ if($r.Count -ne 3){return $false}
+ switch($i){
+  0 {return $true}
+  1 {
+   $g=Get-ADGroup -SearchBase $dest -SearchScope OneLevel -Filter "SamAccountName -eq 'RO-Correo'" -Properties Members
+   $t=Get-ADGroup -Identity RO-Trineo -Properties Members
+   return ($g -and $g.Name -eq 'RO-Correo' -and $g.GroupScope -eq 'Global' -and $g.GroupCategory -eq 'Security' -and $g.Members.Count -eq 3 -and !($r | Where-Object {$_.DistinguishedName -notin $g.Members}) -and $t.Members.Count -eq 1 -and $t.Members[0] -eq $g.DistinguishedName)
+  }
+  2 {return !($r | Where-Object {$_.ProfilePath -ne "$base\$($_.SamAccountName)"})}
+  3 {
+   $e=$u | Where-Object SamAccountName -eq 'ro.estrella'
+   return ($e -and !$e.Enabled -and $e.Department -eq 'Logistica' -and $e.Description -eq 'Guia de Oriente')
+  }
+  4 {
+   $h=Get-GPInheritance -Target $dest
+   $p=Get-GPO -Name $gpo
+   $l=$h.GpoLinks | Where-Object {$_.GpoId -eq $p.Id}
+   if(!$l -or !$h.GpoInheritanceBlocked -or $l.Enabled -ne $true -or $l.Enforced -ne $false){return $false}
+   $v=Get-GPRegistryValue -Name $gpo -Key $key -ValueName NoControlPanel
+   return ($v.Value -eq 1 -and $p.GpoStatus -in 'AllSettingsEnabled','ComputerSettingsDisabled')
+  }
+ }
+}
+function Show-Estado {
+ $ok=$true
+ foreach($j in 0..4){
+  $estado=if(Test-Mision $j){'OK'}else{$ok=$false;'PENDIENTE'}
+  Write-Host "$($j+1) $($reto[$j].Split('|')[0]) $estado"
+ }
+ return $ok
+}
+if($Modo -eq 'Revisar'){[void](Show-Estado);return}
+Write-Host '5 de enero | 22:30 | La central ha mezclado las cartas. Cinco sellos autorizan la salida.'
+Write-Host "Albarán: $base | Todas las cuentas del juego deben quedar deshabilitadas."
+$palabras='LA','ESTRELLA','MARCA','EL','CAMINO'
+foreach($i in 0..4){
+ Write-Host $reto[$i] -ForegroundColor Cyan
+ while($true){
+  if((Read-Host 'Intro valida | S sale y conserva AD') -eq 'S'){return}
+  if(Test-Mision $i){break}
+  Write-Host 'Pendiente. Revisa ubicación, atributos y nombres. Consulta la pista de tu ficha.'
+ }
+ if(!(Test-Sello $i)){return}
+ Write-Host "Sello $($i+1): $($palabras[$i])" -ForegroundColor Yellow
+}
+if(Show-Estado){Write-Host "¡Cabalgata autorizada! $palabras | $(Get-Date -Format 'HH:mm')"}else{Write-Host 'Ha cambiado una prueba. Repara y vuelve a jugar.'}
+
+
+} -Modo Jugar

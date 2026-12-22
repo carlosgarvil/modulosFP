@@ -2,22 +2,20 @@
 <style>@page{size:A4;margin:16mm}body{max-width:740px;margin:3% auto;font:16px/1.4 Segoe UI,sans-serif;color:#142d39}header{border-top:6px solid #a13224;border-bottom:1px solid #bb9354;padding:12px 0;color:#92341d;letter-spacing:2px;font-weight:bold}h1{font: bold 38px Georgia;margin:12px 0}article{border-top:1px solid #adbcbf;padding:9px 0}b{color:#006252}span{float:right;color:#943128}summary{cursor:pointer;color:#82551c}footer{border:2px solid #006252;padding:12px}code{font-size:14px}@media print{body{font-size:11pt;margin:0}details{display:none}}</style>
 <header>★ &nbsp; CORREO REAL &nbsp; / &nbsp; SOR &nbsp; / &nbsp; 5 DE ENERO</header>
 <h1>Operación Estrella de Oriente</h1><section style="background:#fff5df;padding:16px;border-left:4px solid #bb9354">
-<b>Cómo iniciar la partida · En el cliente Windows con RSAT</b>
-<p>Este HTML es la guía. El juego se abre en Windows PowerShell. Dejad Server Core encendido.</p>
-<p><a style="color:#006252;font-weight:bold" href="Oriente-alumno.zip" download>↓ Descargar el ZIP del alumnado</a> · Si la VM no tiene Internet, pasad el ZIP al cliente.</p>
+<b>Inicio rápido · Cliente Windows con RSAT</b>
 <ol>
-<li>En el cliente unido a <code>sor.local</code>, haced clic derecho sobre el ZIP → <strong>Extraer todo</strong>. Elegid <code>C:\Oriente</code>. Comprobad que veis <code>C:\Oriente\Oriente.ps1</code> directamente en esa carpeta.</li>
-<li>Esperad a que el profesor confirme que el escenario está listo. Usad la cuenta de prácticas indicada. En Inicio buscad <strong>Windows PowerShell</strong> y abridlo como administrador.</li>
-<li>Pegad estas dos líneas en PowerShell y pulsad Intro.</li></ol>
-<pre id="cmd" style="background:#142d39;color:white;padding:14px;overflow:auto">cd C:\Oriente
-.\Oriente.ps1 -Modo Jugar</pre>
-<button style="padding:9px 16px;background:#006252;color:white;border:0;cursor:pointer" onclick="navigator.clipboard.writeText(document.getElementById('cmd').textContent).then(()=>this.textContent='Copiado · Pegad en PowerShell').catch(()=>this.textContent='Seleccionad las líneas y pulsad Ctrl+C')">Copiar comandos</button>
-<p><b>¿Ha arrancado?</b> Veréis «El saco extraviado». Dejad la consola abierta, resolved la misión en otra ventana y volved a pulsar Intro para validar.</p>
-<details><summary>Si no arranca</summary>Si falta el archivo, revisad que no haya una subcarpeta dentro de C:\Oriente. Si Windows bloquea el script o falta ReyesSOR, avisad al profesor. No ejecutéis Preparar ni cambiéis la política de ejecución.</details>
-</section>
+<li>Encended Server Core. En el cliente unido a <code>sor.local</code>, iniciad sesión con la cuenta de administración del dominio de prácticas.</li>
+<li>Abrid <strong>Windows PowerShell 5.1 como administrador</strong>. Usad solo la VM de clase con instantánea y la dirección indicada por el docente. El comando ejecuta el <a href="https://villalab.es/SOR/oriente/jugar.txt">script de Villalab</a> con vuestros permisos.</li>
+<li>Copiad esta línea, pegadla en PowerShell y pulsad Intro.</li></ol>
+<pre id="cmd" style="background:#142d39;color:white;padding:14px;overflow:auto">irm https://villalab.es/SOR/oriente/jugar.txt | iex</pre>
+<button style="padding:9px 16px;background:#006252;color:white;border:0;cursor:pointer" onclick="navigator.clipboard.writeText(document.getElementById('cmd').textContent).then(()=>this.textContent='Copiado · Pegad en PowerShell').catch(()=>this.textContent='Seleccionad la línea y pulsad Ctrl+C')">Copiar comando</button>
+<p><b>Primera partida</b> · Comprobad el destino y escribid <strong>REYES</strong> para crear el escenario. Aparecerá «El saco extraviado». Dejad la consola abierta mientras trabajáis y pulsad Intro para validar.</p>
+<p>Si volvéis a lanzar el comando, se conservan los cambios del dominio y se repiten las preguntas.</p>
+<details><summary>¿Sin Internet en la máquina virtual?</summary><p>Pasad el <a href="https://villalab.es/SOR/oriente/Oriente-alumno.zip">ZIP del alumnado</a> al cliente. Extraedlo en C:\Oriente. En Windows PowerShell ejecutad</p><pre>cd C:\Oriente
+.\Oriente.ps1 -Modo Jugar</pre>Si Windows bloquea el archivo o aparece un aviso de preparación incompleta, avisad al docente.</details></section>
 Equipo __________________________ &nbsp; Puesto ______ &nbsp; Salida prevista 00:00
 <p>Son las 22:30. Los tres Reyes han recibido la misma carta y el trineo solo reconoce a una plantilla vacía. Tenéis 90 minutos para recuperar el reparto. Cada reparación y su pregunta os darán una palabra.</p>
-<p>En el cliente, abrid Windows PowerShell en la carpeta del juego y ejecutad <code>.\Oriente.ps1 -Modo Jugar</code>. Usad otra ventana para trabajar. Alternad operador y auditor tras cada sello. Pulsad Intro para comprobar. S permite salir. Al volver, se conservan los cambios y se repiten las preguntas.</p>
+<p>Usad otra ventana para trabajar. Alternad operador y auditor tras cada sello. Pulsad Intro para comprobar. S permite salir. Al volver, se conservan los cambios y se repiten las preguntas.</p>
 <p><b>Límites</b> · Solo ReyesSOR y el vínculo de RO-Cabalgata en Reparto. Cuentas deshabilitadas siempre. No creéis recursos compartidos ni modifiquéis las GPO del dominio. Abrid las pistas solo si os atascáis.</p>
 <article><span>12 min · __________</span><b>01 &nbsp; El saco extraviado</b><br>Seguid la orden de la consola. Anotad el nombre distinguido de Melchor tras el traslado.
 <details><summary>Pista</summary>En dsa.msc cread una unidad organizativa, no un grupo. Seleccionad los tres usuarios y usad Mover.</details></article>
@@ -30,4 +28,5 @@ Equipo __________________________ &nbsp; Puesto ______ &nbsp; Salida prevista 00
 <article><span>25 min · __________</span><b>05 &nbsp; Orden de salida</b><br>Capturad la herencia en Reparto y el ámbito de la GPO. ¿Puede una directiva superior atravesar el bloqueo?
 <details><summary>Pista</summary>En gpmc.msc, botón derecho sobre Reparto. Buscad el vínculo a una GPO existente. Consultad Configuración para leer la restricción.</details></article>
 <footer><b>Telegrama de salida</b> &nbsp; ______ &nbsp; __________ &nbsp; _______ &nbsp; _____ &nbsp; __________<br>Entregad las cinco evidencias y la pantalla de validación final. Cada integrante explicará una decisión.</footer></html>
+
 
